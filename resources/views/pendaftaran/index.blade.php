@@ -247,7 +247,7 @@
                         <div class="flex items-start gap-3">
                             <div class="flex-1 min-w-0">
                                 <div class="flex items-center justify-between gap-2">
-                                    <span class="text-[10px] font-bold uppercase tracking-wider text-gray-400">Notification &bull; Baru saja</span>
+                                    <span class="text-[10px] font-bold uppercase tracking-wider text-gray-400">Notification</span>
                                     <button type="button" onclick="dismissMacToast(this.closest('.mac-toast'))" class="text-gray-400 hover:text-gray-700 w-5 h-5 rounded-full hover:bg-gray-100 flex items-center justify-center transition">
                                         <i class="fa-solid fa-xmark text-[11px]"></i>
                                     </button>
@@ -750,6 +750,9 @@
                                             <p class="text-[11px] text-gray-400">Kosongkan jika mendaftar mandiri (1 orang). Tambahkan rekan untuk mendaftar 1 kelompok.</p>
                                         </div>
                                     </div>
+                                    <span id="badgeTotalPeserta" class="px-2.5 py-1 bg-gray-100 text-gray-800 text-[11px] font-bold rounded-lg border border-gray-200 shrink-0">
+                                        1 Peserta (Mandiri)
+                                    </span>
                                 </div>
 
                                 <!-- Lock Notice jika Kuota/Tanggal Belum Diisi -->
@@ -914,9 +917,6 @@
                         @elseif($pendaftaran->status === 'rescheduled')
                         <div class="p-5 bg-gradient-to-r from-amber-50 via-orange-50 to-amber-50 border-2 border-amber-300 rounded-2xl text-xs text-amber-950 space-y-4 shadow-sm">
                             <div class="flex items-start gap-3.5">
-                                <div class="w-11 h-11 rounded-xl bg-amber-500 text-white flex items-center justify-center font-bold text-lg shrink-0 shadow-xs">
-                                    <i class="fa-solid fa-calendar-days text-xl"></i>
-                                </div>
                                 <div class="flex-1">
                                     <div class="flex items-center gap-2 flex-wrap">
                                         <h4 class="text-sm font-bold text-amber-950">Usulan Penyesuaian Jadwal Magang</h4>
@@ -924,9 +924,6 @@
                                             Menunggu Persetujuan Anda
                                         </span>
                                     </div>
-                                    <p class="text-xs text-amber-900 mt-1 leading-relaxed">
-                                        Karena kendala agenda operasional kantor pada periode yang diajukan, pihak BPS menyarankan penyesuaian jadwal pelaksanaan magang ke periode baru berikut:
-                                    </p>
                                 </div>
                             </div>
 
@@ -977,8 +974,8 @@
                                     @csrf
                                     <button type="submit"
                                         class="w-full sm:w-auto px-5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs transition flex items-center justify-center gap-2 shadow-sm">
-                                        <i class="fa-solid fa-check-double"></i>
-                                        <span>Terima Jadwal & Setujui (ACC)</span>
+                                        <i class="fa-solid fa-check"></i>
+                                        <span>Terima Jadwal & Setujui</span>
                                     </button>
                                 </form>
                             </div>
@@ -1600,7 +1597,7 @@
                                         @endif
                                         @if(!empty($rEvent['note']))
                                         <div class="p-2 bg-rose-50/80 rounded-lg border border-rose-100 text-[11px] text-rose-900">
-                                            <strong>Balasan Pegawai / Admin:</strong> "{{ $rEvent['note'] }}"
+                                        "{{ $rEvent['note'] }}"
                                         </div>
                                         @endif
                                         @if(!empty($rEvent['proof']))
@@ -1618,7 +1615,7 @@
                                         <p class="text-[11px] text-gray-700"><strong>Alasan:</strong> {{ $hist->alasan_undur_diri }}</p>
                                         @if($hist->resignation_admin_note || $hist->catatan_undur_diri_admin)
                                         <div class="p-2 bg-rose-50/80 rounded-lg border border-rose-100 text-[11px] text-rose-900">
-                                            <strong>Balasan Pegawai:</strong> {{ $hist->resignation_admin_note ?: $hist->catatan_undur_diri_admin }}
+                                            <strong>Catatan Pegawai:</strong> {{ $hist->resignation_admin_note ?: $hist->catatan_undur_diri_admin }}
                                         </div>
                                         @endif
                                     </div>
@@ -2146,20 +2143,26 @@
             const total = 1 + addedMembers.length;
 
             if (addedMembers.length === 0) {
-                container.innerHTML = `
-                    <div id="emptyAnggotaNotice" class="text-xs text-gray-400 italic py-2">
-                        Belum ada anggota tambahan yang dipilih. Pendaftaran ini berstatus perorangan (1 orang).
-                    </div>
-                `;
-                groupNameContainer.classList.add('hidden');
-                badgeTotal.textContent = '1 Peserta (Mandiri)';
-                badgeTotal.className = 'px-2.5 py-1 bg-gray-100 text-gray-800 text-[11px] font-bold rounded-lg border border-gray-200';
+                if (container) {
+                    container.innerHTML = `
+                        <div id="emptyAnggotaNotice" class="text-xs text-gray-400 italic py-2">
+                            Belum ada anggota tambahan yang dipilih. Pendaftaran ini berstatus perorangan (1 orang).
+                        </div>
+                    `;
+                }
+                if (groupNameContainer) groupNameContainer.classList.add('hidden');
+                if (badgeTotal) {
+                    badgeTotal.textContent = '1 Peserta (Mandiri)';
+                    badgeTotal.className = 'px-2.5 py-1 bg-gray-100 text-gray-800 text-[11px] font-bold rounded-lg border border-gray-200 shrink-0';
+                }
                 return;
             }
 
-            groupNameContainer.classList.remove('hidden');
-            badgeTotal.textContent = `${total} Peserta (Kelompok)`;
-            badgeTotal.className = 'px-2.5 py-1 bg-blue-50 text-blue-800 text-[11px] font-bold rounded-lg border border-blue-200';
+            if (groupNameContainer) groupNameContainer.classList.remove('hidden');
+            if (badgeTotal) {
+                badgeTotal.textContent = `${total} Peserta (Kelompok)`;
+                badgeTotal.className = 'px-2.5 py-1 bg-blue-50 text-blue-800 text-[11px] font-bold rounded-lg border border-blue-200 shrink-0';
+            }
 
             let html = '';
             addedMembers.forEach((m, idx) => {
@@ -2182,7 +2185,7 @@
                 `;
             });
 
-            container.innerHTML = html;
+            if (container) container.innerHTML = html;
         }
 
         function resetFormPendaftaranFull() {
@@ -2712,7 +2715,6 @@
         <div class="card p-6 shadow-xl w-full max-w-md bg-white">
             <div class="flex items-center justify-between pb-3 mb-3 border-b border-gray-100">
                 <h3 class="text-sm font-bold text-gray-900 flex items-center gap-2">
-                    <i class="fa-solid fa-calendar-xmark text-rose-600"></i>
                     <span>Tolak Usulan Jadwal Baru</span>
                 </h3>
                 <button type="button" onclick="closeRejectRescheduleModal()" class="text-gray-400 hover:text-black p-1">
