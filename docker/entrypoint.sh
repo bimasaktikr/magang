@@ -24,7 +24,7 @@ if [ -z "$APP_KEY" ]; then
 fi
 
 if [ -n "$DB_HOST" ]; then
-    PORT=${DB_PORT:-3306}
+    PORT=${DB_PORT:-5432}
     echo "Waiting for database on $DB_HOST:$PORT..."
     while ! nc -z "$DB_HOST" "$PORT"; do
         sleep 2

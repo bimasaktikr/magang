@@ -266,3 +266,65 @@
         });
     })();
 </script>
+
+<!-- Flatpickr: Tampilan tanggal seragam dd/mm/yy di semua device & browser -->
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/flatpickr/dist/flatpickr.min.css">
+<style>
+    .flatpickr-calendar { z-index: 99999 !important; }
+</style>
+<script src="https://cdn.jsdelivr.net/npm/flatpickr"></script>
+<script>
+    (function() {
+        function initUniformDateInputs() {
+            if (typeof flatpickr !== 'function') return;
+            const valueDesc = Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value');
+
+            document.querySelectorAll('input[type="date"]:not([data-fp-init])').forEach(el => {
+                el.setAttribute('data-fp-init', '1');
+                const minAttr = el.getAttribute('min');
+                const maxAttr = el.getAttribute('max');
+                const wasDisabled = el.disabled;
+
+                const fp = flatpickr(el, {
+                    dateFormat: 'Y-m-d',
+                    altInput: true,
+                    altFormat: 'd/m/y',
+                    allowInput: false,
+                    disableMobile: true, // Pastikan mobile & desktop memakai format dd/mm/yy yang sama
+                    minDate: minAttr || undefined,
+                    maxDate: maxAttr || undefined
+                });
+
+                if (fp.altInput) {
+                    fp.altInput.placeholder = 'dd/mm/yy';
+                    if (wasDisabled) fp.altInput.disabled = true;
+                }
+
+                // Sinkronkan assignment .value dari JS (mis. saat buka modal) tanpa rekursi ke Flatpickr
+                if (valueDesc) {
+                    let syncing = false;
+                    Object.defineProperty(el, 'value', {
+                        get() { return valueDesc.get.call(this); },
+                        set(val) {
+                            valueDesc.set.call(this, val);
+                            if (!syncing && this._flatpickr) {
+                                syncing = true;
+                                try {
+                                    this._flatpickr.setDate(val || null, false);
+                                } finally {
+                                    syncing = false;
+                                }
+                            }
+                        }
+                    });
+                }
+            });
+        }
+
+        if (document.readyState === 'loading') {
+            document.addEventListener('DOMContentLoaded', initUniformDateInputs);
+        } else {
+            initUniformDateInputs();
+        }
+    })();
+</script>

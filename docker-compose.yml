@@ -11,8 +11,9 @@ services:
       - .:/var/www/html
       - /var/www/html/vendor
     environment:
+      - DB_CONNECTION=pgsql
       - DB_HOST=db
-      - DB_PORT=3306
+      - DB_PORT=5432
       - DB_DATABASE=magangbps
       - DB_USERNAME=magang_user
       - DB_PASSWORD=magang_secret
@@ -23,46 +24,33 @@ services:
       - magang_network
 
   db:
-    image: mysql:8.0
+    image: postgres:16-alpine
     container_name: magangbps_db
     restart: unless-stopped
     environment:
-      MYSQL_DATABASE: magangbps
-      MYSQL_USER: magang_user
-      MYSQL_PASSWORD: magang_secret
-      MYSQL_ROOT_PASSWORD: root_secret_password
+      POSTGRES_DB: magangbps
+      POSTGRES_USER: magang_user
+      POSTGRES_PASSWORD: magang_secret
     ports:
-      - "3308:3306"
+      - "5432:5432"
     volumes:
-      - db_data:/var/lib/mysql
+      - pg_data:/var/lib/postgresql/data
     networks:
       - magang_network
     healthcheck:
-      test:
-        [
-          "CMD",
-          "mysqladmin",
-          "ping",
-          "-h",
-          "localhost",
-          "-u",
-          "root",
-          "-proot_secret_password",
-        ]
+      test: ["CMD-SHELL", "pg_isready -U magang_user -d magangbps"]
       interval: 5s
       timeout: 5s
       retries: 10
 
-  phpmyadmin:
-    image: phpmyadmin/phpmyadmin
-    container_name: magangbps_pma
+  adminer:
+    image: adminer:latest
+    container_name: magangbps_adminer
     restart: unless-stopped
     ports:
-      - "8081:80"
+      - "8081:8080"
     environment:
-      PMA_HOST: db
-      PMA_PORT: 3306
-      MYSQL_ROOT_PASSWORD: root_secret_password
+      ADMINER_DEFAULT_SERVER: db
     depends_on:
       db:
         condition: service_healthy
@@ -74,5 +62,5 @@ networks:
     driver: bridge
 
 volumes:
-  db_data:
+  pg_data:
     driver: local
