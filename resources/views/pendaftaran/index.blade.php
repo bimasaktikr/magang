@@ -228,19 +228,6 @@
             <!-- Scrollable Tab Content Container -->
             <div class="flex-1 overflow-y-auto custom-scrollbar p-3.5 sm:p-6 pb-36 md:pb-8 bg-[#fbfcfd]">
 
-                <!-- Flash Messages -->
-                @if(session('success'))
-                <div class="mb-5 p-3.5 bg-emerald-50 border border-emerald-200 text-emerald-800 rounded-xl text-xs font-medium flex items-center justify-between shadow-xs">
-                    <div class="flex items-center gap-2.5">
-                        <i class="fa-solid fa-circle-check text-emerald-600 text-sm"></i>
-                        <span>{{ session('success') }}</span>
-                    </div>
-                    <button type="button" onclick="this.parentElement.remove()" class="text-emerald-500 hover:text-emerald-700">
-                        <i class="fa-solid fa-xmark"></i>
-                    </button>
-                </div>
-                @endif
-
                 @php
                 $pendaftaranModalErrors = ['alasan_undur_diri', 'bukti_undur_diri', 'alasan_penolakan'];
                 $activePendaftaranModal = session('modal_error_target');
@@ -253,31 +240,88 @@
                 }
                 @endphp
 
-                @if(session('error') && !$activePendaftaranModal)
-                <div class="mb-5 p-3.5 bg-rose-50 border border-rose-200 text-rose-800 rounded-xl text-xs font-medium flex items-center justify-between shadow-xs">
-                    <div class="flex items-center gap-2.5">
-                        <i class="fa-solid fa-circle-exclamation text-rose-600 text-sm"></i>
-                        <span>{{ session('error') }}</span>
+                <!-- macOS-style Sliding Notification Panel (Kanan Atas) -->
+                <div id="macNotificationPanel" class="fixed top-4 right-4 z-[9999] flex flex-col gap-2.5 w-[calc(100vw-2rem)] sm:w-96 pointer-events-none">
+                    @if(session('success'))
+                    <div class="mac-toast pointer-events-auto translate-x-[120%] opacity-0 transition-all duration-500 ease-[cubic-bezier(0.16,1,0.3,1)] bg-white/90 backdrop-blur-xl border border-gray-200/80 shadow-[0_12px_36px_-8px_rgba(0,0,0,0.18)] rounded-2xl p-3.5 text-xs">
+                        <div class="flex items-start gap-3">
+                            <div class="flex-1 min-w-0">
+                                <div class="flex items-center justify-between gap-2">
+                                    <span class="text-[10px] font-bold uppercase tracking-wider text-gray-400">Notification &bull; Baru saja</span>
+                                    <button type="button" onclick="dismissMacToast(this.closest('.mac-toast'))" class="text-gray-400 hover:text-gray-700 w-5 h-5 rounded-full hover:bg-gray-100 flex items-center justify-center transition">
+                                        <i class="fa-solid fa-xmark text-[11px]"></i>
+                                    </button>
+                                </div>
+                                <p class="text-[11px] text-gray-600 mt-0.5 leading-relaxed">{{ session('success') }}</p>
+                            </div>
+                        </div>
                     </div>
-                    <button type="button" onclick="this.parentElement.remove()" class="text-rose-500 hover:text-rose-700">
-                        <i class="fa-solid fa-xmark"></i>
-                    </button>
-                </div>
-                @endif
+                    @endif
 
-                @if($errors->any() && !$activePendaftaranModal)
-                <div class="mb-5 p-3.5 bg-rose-50 border border-rose-200 text-rose-800 rounded-xl text-xs font-medium shadow-xs">
-                    <div class="font-bold mb-1 flex items-center gap-2">
-                        <i class="fa-solid fa-triangle-exclamation text-rose-600"></i>
-                        <span>Terdapat beberapa kesalahan pengisian:</span>
+                    @if(session('error') && !$activePendaftaranModal)
+                    <div class="mac-toast pointer-events-auto translate-x-[120%] opacity-0 transition-all duration-500 ease-[cubic-bezier(0.16,1,0.3,1)] bg-white/90 backdrop-blur-xl border border-rose-200/80 shadow-[0_12px_36px_-8px_rgba(0,0,0,0.18)] rounded-2xl p-3.5 text-xs">
+                        <div class="flex items-start gap-3">
+                            <div class="flex-1 min-w-0">
+                                <div class="flex items-center justify-between gap-2">
+                                    <span class="text-[10px] font-bold uppercase tracking-wider text-gray-400">Notification</span>
+                                    <button type="button" onclick="dismissMacToast(this.closest('.mac-toast'))" class="text-gray-400 hover:text-gray-700 w-5 h-5 rounded-full hover:bg-gray-100 flex items-center justify-center transition">
+                                        <i class="fa-solid fa-xmark text-[11px]"></i>
+                                    </button>
+                                </div>
+                                <p class="text-[11px] text-gray-600 mt-0.5 leading-relaxed">{{ session('error') }}</p>
+                            </div>
+                        </div>
                     </div>
-                    <ul class="list-disc pl-5 space-y-0.5 text-rose-700">
-                        @foreach($errors->all() as $err)
-                        <li>{{ $err }}</li>
-                        @endforeach
-                    </ul>
+                    @endif
+
+                    @if($errors->any() && !$activePendaftaranModal)
+                    <div class="mac-toast pointer-events-auto translate-x-[120%] opacity-0 transition-all duration-500 ease-[cubic-bezier(0.16,1,0.3,1)] bg-white/90 backdrop-blur-xl border border-rose-200/80 shadow-[0_12px_36px_-8px_rgba(0,0,0,0.18)] rounded-2xl p-3.5 text-xs">
+                        <div class="flex items-start gap-3">
+                            <div class="flex-1 min-w-0">
+                                <div class="flex items-center justify-between gap-2">
+                                    <span class="text-[10px] font-bold uppercase tracking-wider text-gray-400">Notification</span>
+                                    <button type="button" onclick="dismissMacToast(this.closest('.mac-toast'))" class="text-gray-400 hover:text-gray-700 w-5 h-5 rounded-full hover:bg-gray-100 flex items-center justify-center transition">
+                                        <i class="fa-solid fa-xmark text-[11px]"></i>
+                                    </button>
+                                </div>
+                                <div class="font-bold text-gray-900 text-xs mt-0.5">Periksa Pengisian Formulir</div>
+                                <ul class="list-disc pl-4 space-y-0.5 text-[11px] text-gray-600 mt-1">
+                                    @foreach($errors->all() as $err)
+                                    <li>{{ $err }}</li>
+                                    @endforeach
+                                </ul>
+                            </div>
+                        </div>
+                    </div>
+                    @endif
                 </div>
-                @endif
+
+                <script>
+                    function dismissMacToast(el) {
+                        if (!el) return;
+                        el.classList.remove('translate-x-0', 'opacity-100');
+                        el.classList.add('translate-x-[120%]', 'opacity-0');
+                        setTimeout(() => el.remove(), 500);
+                    }
+
+                    document.addEventListener('DOMContentLoaded', () => {
+                        const toasts = document.querySelectorAll('#macNotificationPanel .mac-toast');
+                        toasts.forEach((toast, idx) => {
+                            let timer = null;
+                            const startTimer = () => {
+                                timer = setTimeout(() => dismissMacToast(toast), 6500 + (idx * 500));
+                            };
+                            toast.addEventListener('mouseenter', () => { if (timer) clearTimeout(timer); });
+                            toast.addEventListener('mouseleave', startTimer);
+
+                            setTimeout(() => {
+                                toast.classList.remove('translate-x-[120%]', 'opacity-0');
+                                toast.classList.add('translate-x-0', 'opacity-100');
+                                startTimer();
+                            }, 80 + (idx * 120));
+                        });
+                    });
+                </script>
 
                 <!-- ================= TAB 1: FORMULIR MAGANG ================= -->
                 <div id="tabContent-pendaftaran" class="tab-pane hidden max-w-4xl mx-auto space-y-6 pb-12 md:pb-0">
