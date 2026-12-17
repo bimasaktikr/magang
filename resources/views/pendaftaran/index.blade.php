@@ -2360,9 +2360,106 @@
             });
         }
 
-        // ================= 10. AUTOCOMPLETE ASAL UNIVERSITAS (API UNIV) =================
+        // ================= 10. AUTOCOMPLETE ASAL UNIVERSITAS (DATA CSV LOKAL) =================
         let univDebounceTimer = null;
-        let univAbortController = null;
+        let univDataCache = null;
+        let univLoadingPromise = null;
+
+        function parseUniversitasCsv(text) {
+            const rows = [];
+            let row = [];
+            let field = '';
+            let inQuotes = false;
+
+            for (let i = 0; i < text.length; i++) {
+                const ch = text[i];
+
+                if (inQuotes) {
+                    if (ch === '"') {
+                        if (text[i + 1] === '"') {
+                            field += '"';
+                            i++;
+                        } else {
+                            inQuotes = false;
+                        }
+                    } else {
+                        field += ch;
+                    }
+                } else if (ch === '"') {
+                    inQuotes = true;
+                } else if (ch === ',') {
+                    row.push(field);
+                    field = '';
+                } else if (ch === '\n' || ch === '\r') {
+                    if (ch === '\r' && text[i + 1] === '\n') i++;
+                    row.push(field);
+                    field = '';
+                    rows.push(row);
+                    row = [];
+                } else {
+                    field += ch;
+                }
+            }
+
+            if (field.length > 0 || row.length > 0) {
+                row.push(field);
+                rows.push(row);
+            }
+
+            return rows.slice(1)
+                .map((cols) => (cols[1] || '').trim())
+                .filter((name) => name.length > 0);
+        }
+
+        function loadUniversitasData() {
+            if (univDataCache) return Promise.resolve(univDataCache);
+            if (!univLoadingPromise) {
+                const csvUrl = @json(asset('perguruan-tinggi-cleaned.csv'));
+                univLoadingPromise = fetch(csvUrl, {
+                    headers: {
+                        'Accept': 'text/csv,text/plain,*/*'
+                    }
+                })
+                    .then((res) => {
+                        if (!res.ok) throw new Error('Status respon tidak berhasil: ' + res.status);
+                        return res.text();
+                    })
+                    .then((text) => {
+                        univDataCache = parseUniversitasCsv(text);
+                        return univDataCache;
+                    })
+                    .finally(() => {
+                        univLoadingPromise = null;
+                    });
+            }
+            return univLoadingPromise;
+        }
+
+        function searchUniversitas(names, query, limit = 5) {
+            const q = query.trim().toLowerCase();
+            if (!q) return [];
+
+            const starts = [];
+            const wordStarts = [];
+            const contains = [];
+
+            for (const name of names) {
+                const lower = name.toLowerCase();
+                const idx = lower.indexOf(q);
+                if (idx === -1) continue;
+
+                if (idx === 0) {
+                    starts.push(name);
+                    if (starts.length >= limit) break;
+                } else if (lower[idx - 1] === ' ') {
+                    wordStarts.push(name);
+                } else {
+                    contains.push(name);
+                }
+            }
+
+            return starts.concat(wordStarts, contains).slice(0, limit);
+        }
 
         function initUniversitasAutocomplete() {
             const input = document.getElementById('inputAsalUniv');
@@ -2506,16 +2603,15 @@
                 });
             }
 
+            let searchSequence = 0;
+
             async function executeSearchUniversitas(q) {
                 if (!q || q.length < 3) {
                     menu.classList.add('hidden');
                     return;
                 }
 
-                if (univAbortController) {
-                    univAbortController.abort();
-                }
-                univAbortController = new AbortController();
+                const sequence = ++searchSequence;
 
                 spinner?.classList.remove('hidden');
                 icon?.classList.add('hidden');
@@ -2529,19 +2625,10 @@
                 menu.classList.remove('hidden');
 
                 try {
-                    const url = `https://univ.annova.my.id/names?q=${encodeURIComponent(q)}&limit=5`;
-                    const res = await fetch(url, {
-                        signal: univAbortController.signal,
-                        headers: {
-                            'Accept': 'application/json'
-                        }
-                    });
+                    const names = await loadUniversitasData();
+                    if (sequence !== searchSequence) return;
 
-                    if (!res.ok) throw new Error('Status respon tidak berhasil: ' + res.status);
-                    const data = await res.json();
-
-                    // Batasi maksimal 5 hasil
-                    const results = (data.names || []).slice(0, 5);
+                    const results = searchUniversitas(names, q, 5);
 
                     if (results.length === 0) {
                         list.innerHTML = `
@@ -2563,12 +2650,12 @@
                         list.innerHTML = html;
                     }
                 } catch (err) {
-                    if (err.name === 'AbortError') return;
+                    if (sequence !== searchSequence) return;
                     console.error('Univ search error:', err);
                     list.innerHTML = `
                         <div class="p-3 text-center text-gray-400">
                             <p class="text-xs">Gagal memuat rekomendasi universitas.</p>
-                            <p class="text-[10px] text-gray-400">Pastikan perangkat Anda terhubung ke internet.</p>
+                            <p class="text-[10px] text-gray-400">Muat ulang halaman lalu coba lagi.</p>
                         </div>
                     `;
                 } finally {
