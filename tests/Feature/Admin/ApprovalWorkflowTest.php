@@ -485,14 +485,6 @@ class ApprovalWorkflowTest extends TestCase
 
     public function test_admin_can_terminate_a_participant_with_a_reason(): void
     {
-        $this->markTestIncomplete(
-            'Bug: AdminController@berhentikanPeserta calls LogHelper::warning(), which does not exist '
-            .'on App\\Helpers\\LogHelper (only log/success/fail/invalid). The Error is not caught by '
-            .'the catch (\\Exception) block, so terminating a participant returns HTTP 500 after the '
-            .'DB transaction is already committed. Suggested fix: add LogHelper::warning() (delegating '
-            .'to log() with an appropriate status) and catch \\Throwable in the transaction.'
-        );
-
         $admin = User::factory()->admin()->create();
         $application = $this->applicationWithLeader(['status' => 'approved']);
         $leader = $application->leader;
@@ -517,6 +509,10 @@ class ApprovalWorkflowTest extends TestCase
         $this->assertSame('2026-06-15', $application->end_date->toDateString());
         $this->assertSame('calon_peserta', $leader->fresh()->role);
         $this->assertSame('2026-06-14', StudentProfile::where('user_id', $leader->id)->firstOrFail()->end_date->toDateString());
+        $this->assertDatabaseHas('log_activities', [
+            'action' => 'Pemberhentian Siswa Magang',
+            'status' => 'warning',
+        ]);
     }
 
     public function test_terminating_validates_the_reason(): void

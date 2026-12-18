@@ -62,6 +62,30 @@ class LoginTest extends TestCase
         $this->assertGuest();
     }
 
+    public function test_repeated_failed_login_attempts_are_rate_limited(): void
+    {
+        $user = User::factory()->siswa()->create();
+
+        foreach (range(1, 5) as $attempt) {
+            $this->from('/login')->post('/login', [
+                'username' => $user->username,
+                'password' => 'password-salah',
+            ])->assertRedirect('/login')->assertSessionHasErrors('username');
+        }
+
+        $this->from('/login')->post('/login', [
+            'username' => $user->username,
+            'password' => 'password-salah',
+        ])->assertStatus(429);
+
+        $this->post('/login', [
+            'username' => $user->username,
+            'password' => 'password',
+        ])->assertStatus(429);
+
+        $this->assertGuest();
+    }
+
     public function test_unknown_account_is_rejected(): void
     {
         $this->from('/login')->post('/login', [

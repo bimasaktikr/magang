@@ -181,20 +181,59 @@ class AttendanceTest extends TestCase
         $this->assertDatabaseCount('attendances', 0);
     }
 
-    public function test_a_second_check_in_keeps_a_single_row_and_updates_the_time(): void
+    public function test_a_second_check_in_on_the_same_day_is_rejected_and_keeps_the_first_record(): void
     {
         $student = StudentProfile::factory()->active()->create();
 
         $this->travelTo(Carbon::create(2026, 6, 15, 8, 0, 0, 'Asia/Jakarta'));
-        $this->actingAs($student->user)->post('/siswa/absen-masuk', $this->checkInPayload());
+        $this->actingAs($student->user)
+            ->post('/siswa/absen-masuk', $this->checkInPayload())
+            ->assertRedirect(route('siswa.absen.form'))
+            ->assertSessionHas('success');
 
         $this->travelTo(Carbon::create(2026, 6, 15, 8, 30, 0, 'Asia/Jakarta'));
-        $this->actingAs($student->user)->post('/siswa/absen-masuk', $this->checkInPayload());
+        $this->actingAs($student->user)
+            ->from('/siswa/absen')
+            ->post('/siswa/absen-masuk', $this->checkInPayload())
+            ->assertRedirect('/siswa/absen')
+            ->assertSessionHas('error');
 
         $this->assertDatabaseCount('attendances', 1);
         $attendance = Attendance::firstOrFail();
-        $this->assertSame('08:30:00', $attendance->check_in_time);
-        $this->assertSame('Terlambat', $attendance->punctuality_status);
+        $this->assertSame('08:00:00', $attendance->check_in_time);
+        $this->assertSame('Tepat Waktu', $attendance->punctuality_status);
+        $this->assertDatabaseHas('log_activities', [
+            'action' => 'Absen Masuk Gagal (Sudah Presensi Hari Ini)',
+            'status' => 'gagal',
+        ]);
+    }
+
+    public function test_check_in_is_rejected_after_a_permission_leave_request(): void
+    {
+        $student = StudentProfile::factory()->active()->create();
+        $leaveType = LeaveType::factory()->create();
+        $attendance = Attendance::factory()->for($student, 'student')->create([
+            'date' => '2026-06-15',
+            'check_in_time' => null,
+            'is_permission' => true,
+            'leave_type_id' => $leaveType->id,
+            'attendance_status' => false,
+        ]);
+
+        $this->travelTo(Carbon::create(2026, 6, 15, 8, 15, 0, 'Asia/Jakarta'));
+
+        $this->actingAs($student->user)
+            ->from('/siswa/absen')
+            ->post('/siswa/absen-masuk', $this->checkInPayload())
+            ->assertRedirect('/siswa/absen')
+            ->assertSessionHas('error');
+
+        $this->assertDatabaseCount('attendances', 1);
+        $attendance->refresh();
+        $this->assertNull($attendance->check_in_time);
+        $this->assertTrue($attendance->is_permission);
+        $this->assertSame($leaveType->id, $attendance->leave_type_id);
+        $this->assertFalse($attendance->attendance_status);
     }
 
     public function test_student_can_check_out_after_checking_in(): void

@@ -341,11 +341,19 @@ public function test_rejects_a_second_check_in_on_the_same_day(): void
 {
     $student = StudentProfile::factory()->active()->create();
 
-    $this->actingAs($student->user)->post('/siswa/absen', [...])->assertRedirect();
-    // Note: current controller overwrites the existing row; see bug notes in AttendanceTest.
-    // Assert the persisted row/status explicitly for the current behavior.
+    $this->actingAs($student->user)->post('/siswa/absen-masuk', $payload)
+        ->assertRedirect(route('siswa.absen.form'))
+        ->assertSessionHas('success');
+
+    $this->travelTo(Carbon::create(2026, 6, 15, 8, 30, 0, 'Asia/Jakarta'));
+    $this->actingAs($student->user)->from('/siswa/absen')->post('/siswa/absen-masuk', $payload)
+        ->assertSessionHas('error');
 
     $this->assertDatabaseCount('attendances', 1);
+    $this->assertDatabaseHas('attendances', [
+        'student_id' => $student->id,
+        'check_in_time' => '08:00:00',
+    ]);
 }
 
 public function test_blocks_a_student_from_downloading_another_students_progress(): void

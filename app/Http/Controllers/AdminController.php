@@ -1010,7 +1010,7 @@ class AdminController extends Controller
             }
 
             return back()->with('success', "Peserta magang telah resmi diberhentikan dari program magang. Alasan pemberhentian telah tercatat di riwayat.");
-        } catch (\Exception $e) {
+        } catch (\Throwable $e) {
             DB::rollBack();
             LogHelper::fail($request, 'Pemberhentian Siswa Error', $e->getMessage());
             if ($request->ajax() || $request->wantsJson()) {

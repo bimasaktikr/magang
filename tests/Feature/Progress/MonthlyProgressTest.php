@@ -178,17 +178,40 @@ class MonthlyProgressTest extends TestCase
             'file_name' => 'Laporan.pdf',
         ]);
 
-        $this->markTestIncomplete(
-            'Bug: /siswa/progres/{progress}/download sits inside the role:siswa route group, '
-            .'so supervisors (and admins) are redirected even though StudentProgressController@download '
-            .'allows them. Suggested fix: move the route outside role:siswa and restrict access in the '
-            .'controller to the owning student or role admin/pegawai.'
-        );
-
         $this->actingAs($pegawai)
             ->get("/siswa/progres/{$progress->id}/download")
             ->assertOk()
             ->assertDownload('Laporan.pdf');
+    }
+
+    public function test_admin_can_download_a_students_progress_file(): void
+    {
+        $admin = User::factory()->admin()->create();
+        $student = StudentProfile::factory()->active()->create();
+        Storage::disk('public')->put('progress/'.$student->id.'/laporan.pdf', 'pdf-bytes');
+        $progress = StudentMonthlyProgress::factory()->for($student, 'student')->create([
+            'file_path' => 'progress/'.$student->id.'/laporan.pdf',
+            'file_name' => 'Laporan.pdf',
+        ]);
+
+        $this->actingAs($admin)
+            ->get("/siswa/progres/{$progress->id}/download")
+            ->assertOk()
+            ->assertDownload('Laporan.pdf');
+    }
+
+    public function test_applicant_cannot_download_a_students_progress_file(): void
+    {
+        $applicant = User::factory()->calonPeserta()->create();
+        $student = StudentProfile::factory()->active()->create();
+        Storage::disk('public')->put('progress/'.$student->id.'/laporan.pdf', 'pdf-bytes');
+        $progress = StudentMonthlyProgress::factory()->for($student, 'student')->create([
+            'file_path' => 'progress/'.$student->id.'/laporan.pdf',
+        ]);
+
+        $this->actingAs($applicant)
+            ->get("/siswa/progres/{$progress->id}/download")
+            ->assertForbidden();
     }
 
     public function test_download_returns_not_found_when_the_file_is_missing(): void
