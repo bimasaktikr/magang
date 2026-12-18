@@ -81,10 +81,10 @@
                         class="hover:text-bps-900 transition underline-offset-8 hover:underline">Beranda</a>
                     <a href="#keunggulan"
                         class="hover:text-bps-900 transition underline-offset-8 hover:underline">Mengapa BPS?</a>
-                    <a href="#divisi"
-                        class="hover:text-bps-900 transition underline-offset-8 hover:underline">Divisi</a>
                     <a href="#alur" class="hover:text-bps-900 transition underline-offset-8 hover:underline">Alur
                         Daftar</a>
+                    <a href="#divisi"
+                        class="hover:text-bps-900 transition underline-offset-8 hover:underline">Divisi</a>
                     <a href="#testimoni" class="hover:text-bps-900 transition underline-offset-8 hover:underline">Kesan
                         Magang</a>
                 </nav>
@@ -116,8 +116,8 @@
             <nav class="flex flex-col gap-6 text-base font-bold text-slate-600 uppercase">
                 <a href="#beranda" onclick="toggleMobileMenu()">Beranda</a>
                 <a href="#keunggulan" onclick="toggleMobileMenu()">Mengapa BPS?</a>
-                <a href="#divisi" onclick="toggleMobileMenu()">Pilihan Divisi</a>
                 <a href="#alur" onclick="toggleMobileMenu()">Cara Daftar</a>
+                <a href="#divisi" onclick="toggleMobileMenu()">Pilihan Divisi</a>
             </nav>
             <div class="pt-6 border-t border-slate-100">
                 <a href="{{ route('register') }}"
@@ -132,20 +132,19 @@
         <div class="absolute top-0 right-0 w-1/3 h-full bg-bps-50/40 -skew-x-12 translate-x-1/4 -z-10"></div>
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
             <div class="grid grid-cols-1 lg:grid-cols-12 gap-12 items-center">
-                <div class="lg:col-span-6 space-y-8 text-center lg:text-left order-2 lg:order-1">
+                <div class="lg:col-span-6 space-y-6 text-center lg:text-left order-2 lg:order-1">
                     <h1 class="text-4xl sm:text-5xl lg:text-7xl font-black text-slate-900 leading-[1.1] tracking-tight">
                         BERKARYA DENGAN DATA BERTUMBUH DENGAN <span class="text-bps-600">MAKNA.</span>
                     </h1>
 
-                    <p
-                        class="text-base sm:text-lg text-slate-600 leading-relaxed max-w-xl mx-auto lg:mx-0 font-medium mb-1">
-                        (Magang Asah Kompetensi, Inovatif, Nyata dalam Data)
-                    </p>
-
-                    <p
-                        class="text-base sm:text-lg text-slate-800 leading-relaxed max-w-xl mx-auto lg:mx-0 font-extrabold mt-0">
-                        Saatnya Cari #MAKNAmu bersama BPS Kota Malang disini.
-                    </p>
+                    <div class="space-y-2 max-w-xl mx-auto lg:mx-0">
+                        <p class="text-base sm:text-lg text-slate-600 leading-relaxed font-medium">
+                            (Magang Asah Kompetensi, Inovatif, Nyata dalam Data)
+                        </p>
+                        <p class="text-base sm:text-lg text-slate-800 leading-relaxed font-extrabold">
+                            Saatnya Cari #MAKNAmu bersama BPS Kota Malang disini.
+                        </p>
+                    </div>
 
 
                     <div class="flex flex-col sm:flex-row gap-4 justify-center lg:justify-start pt-2">
@@ -156,83 +155,136 @@
                     </div>
         
                 </div>
-                <div class="lg:col-span-6 relative order-1 lg:order-2">
-                    <div
-                        class="relative rounded-[2.5rem] overflow-hidden shadow-2xl transition-transform duration-700 hover:scale-[1.02]">
-                        <img src="{{ asset('fotogedung.webp') }}" alt="Kolaborasi Magang"
-                            class="w-full h-64 sm:h-80 lg:h-[450px] object-cover">
-                        <div class="absolute inset-0 bg-gradient-to-t from-bps-900/40 via-transparent to-transparent">
-                        </div>
-                        <div class="absolute bottom-8 left-8 right-8">
-                            <!--<div class="glass-card p-6 rounded-3xl border border-white/50 shadow-2xl">
-                                <p class="text-xs font-black text-bps-700 uppercase mb-1">Bangunan Kantor</p>
-                                <p class="text-lg font-bold text-slate-900">BPS Kota Malang</p>
-                            </div>-->
-                        </div>
-                    </div>
-                    <!-- Decorative element -->
-                    <div
-                        class="absolute -top-10 -right-10 w-40 h-40 bg-bps-100 rounded-full mix-blend-multiply filter blur-2xl opacity-70 animate-blob">
-                    </div>
+                <div class="lg:col-span-6 relative order-1 lg:order-2 flex items-center justify-center">
+                    <img src="{{ asset('gedung-bps-sketch.png') }}" width="1136" height="914" fetchpriority="high"
+                        alt="Sketsa Gedung BPS Kota Malang"
+                        class="w-full max-w-md lg:max-w-xl h-auto object-contain transition-transform duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] hover:scale-[1.02]">
                 </div>
             </div>
         </div>
     </section>
 
     <!-- ================= MENGAPA HARUS DI BPS? ================= -->
-    <section id="keunggulan" class="py-24 bg-white border-y border-slate-100">
+    <section id="keunggulan" class="py-20 sm:py-24 bg-white border-y border-slate-100">
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-            <div class="grid grid-cols-1 lg:grid-cols-2 gap-20 items-center">
-                <div class="hidden lg:block order-2 lg:order-1 relative">
-                    <img src="https://plus.unsplash.com/premium_photo-1673967831980-1d377baaded2?q=80&w=1287&auto=format&fit=crop&ixlib=rb-4.1.0&ixid=NHwxMjA3fDA%3D"
-                        class="rounded-[2.5rem] shadow-2xl z-10 relative" alt="Mentoring Magang">
-                    <div
-                        class="absolute -bottom-10 -right-10 bg-emerald-500 p-8 rounded-3xl text-white shadow-2xl z-20 hidden md:block">
-                        <i class="fa-solid fa-quote-left text-3xl opacity-30 mb-4 block"></i>
-                        <p class="text-lg font-bold leading-tight">"Mentornya sangat suportif dan profesional."</p>
-                        <p class="text-sm font-medium mt-2 opacity-80">Rina, Alumni Batch 2023</p>
-                    </div>
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-14 items-center">
+                <div class="lg:col-span-5 flex justify-center">
+                    <img src="{{ asset('makna-ilustrasi.png') }}" width="900" height="367"
+                        class="w-full max-w-md lg:max-w-full h-auto object-contain"
+                        alt="Ilustrasi Kolaborasi Peserta Magang">
                 </div>
-                <div class="order-1 lg:order-2 space-y-8">
-                    <div class="space-y-4">
-                        <h2 class="text-3xl sm:text-5xl font-black text-slate-900 tracking-tight leading-tight">
-                            MAKNA TERGAPAI<br><span class="text-bps-600">PENGALAMAN KERJA JADI BERMAKNA</span></h2>
-                        <p class="text-slate-600 text-lg leading-relaxed font-medium">BPS Kota Malang membuka ruang untuk mengembangkan potensi, berkolaborasi, dan menciptakan pengalaman bermakna dalam data.</p>
-                    </div>
+                <div class="lg:col-span-7 space-y-4 text-center lg:text-left">
+                    <h2 class="text-3xl sm:text-5xl font-black text-slate-900 tracking-tight leading-tight">
+                        MAKNA TERGAPAI<br><span class="text-bps-600">PENGALAMAN KERJA JADI BERMAKNA</span>
+                    </h2>
+                    <p class="text-slate-600 text-base sm:text-lg leading-relaxed font-medium max-w-2xl mx-auto lg:mx-0">
+                        BPS Kota Malang membuka ruang untuk mengembangkan potensi, berkolaborasi, dan menciptakan pengalaman bermakna dalam data.
+                    </p>
+                </div>
+            </div>
 
-                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-6">
-                        <div
-                            class="p-6 rounded-3xl bg-slate-50 border border-slate-100 transition hover:bg-white hover:shadow-xl hover:border-bps-200 group">
-                            <div
-                                class="w-12 h-12 rounded-2xl bg-bps-100 text-bps-700 flex items-center justify-center mb-4 group-hover:bg-bps-700 group-hover:text-white transition">
-                                <i class="fa-solid fa-chart-simple text-xl"></i>
-                            </div>
-                            <h4 class="font-bold text-slate-900 mb-2">Portfolio</h4>
-                            <p class="text-xs text-slate-500 leading-relaxed">Gunakan data asli nasional untuk proyek
-                                akhir atau laporan magangmu.</p>
-                        </div>
-                        <div
-                            class="p-6 rounded-3xl bg-slate-50 border border-slate-100 transition hover:bg-white hover:shadow-xl hover:border-bps-200 group">
-                            <div
-                                class="w-12 h-12 rounded-2xl bg-teal-100 text-teal-700 flex items-center justify-center mb-4 group-hover:bg-teal-700 group-hover:text-white transition">
-                                <i class="fa-solid fa-user-group text-xl"></i>
-                            </div>
-                            <h4 class="font-bold text-slate-900 mb-2">Networking Kuat</h4>
-                            <p class="text-xs text-slate-500 leading-relaxed">Berinteraksi dengan para ahli statistik,
-                                developer, dan pimpinan instansi.</p>
-                        </div>
-                        <div
-                            class="p-6 rounded-3xl bg-slate-50 border border-slate-100 transition hover:bg-white hover:shadow-xl hover:border-bps-200 group">
-                            <div
-                                class="w-12 h-12 rounded-2xl bg-rose-100 text-rose-700 flex items-center justify-center mb-4 group-hover:bg-rose-700 group-hover:text-white transition">
-                                <i class="fa-solid fa-certificate text-xl"></i>
-                            </div>
-                            <h4 class="font-bold text-slate-900 mb-2">Sertifikat Resmi</h4>
-                            <p class="text-xs text-slate-500 leading-relaxed">Validasi resmi dari instansi pemerintah
-                                untuk CV masa depanmu.</p>
-                        </div>
+            <div class="mt-12 lg:mt-16 grid grid-cols-1 sm:grid-cols-3 gap-6">
+                <div
+                    class="p-6 rounded-2xl bg-slate-50 border border-slate-100 transition duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] hover:bg-white hover:shadow-xl hover:border-bps-200 group">
+                    <div
+                        class="w-12 h-12 rounded-2xl bg-bps-100 text-bps-700 flex items-center justify-center mb-4 group-hover:bg-bps-700 group-hover:text-white transition duration-500 ease-[cubic-bezier(0.22,1,0.36,1)]"
+                        aria-hidden="true">
+                        <i class="fa-solid fa-chart-simple text-xl"></i>
                     </div>
+                    <h3 class="font-bold text-slate-900 mb-2">Portfolio</h3>
+                    <p class="text-xs text-slate-600 leading-relaxed">Gunakan data asli nasional untuk proyek
+                        akhir atau laporan magangmu.</p>
                 </div>
+                <div
+                    class="p-6 rounded-2xl bg-slate-50 border border-slate-100 transition duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] hover:bg-white hover:shadow-xl hover:border-bps-200 group">
+                    <div
+                        class="w-12 h-12 rounded-2xl bg-teal-100 text-teal-700 flex items-center justify-center mb-4 group-hover:bg-teal-700 group-hover:text-white transition duration-500 ease-[cubic-bezier(0.22,1,0.36,1)]"
+                        aria-hidden="true">
+                        <i class="fa-solid fa-user-group text-xl"></i>
+                    </div>
+                    <h3 class="font-bold text-slate-900 mb-2">Networking Kuat</h3>
+                    <p class="text-xs text-slate-600 leading-relaxed">Berinteraksi dengan para ahli statistik,
+                        developer, dan pimpinan instansi.</p>
+                </div>
+                <div
+                    class="p-6 rounded-2xl bg-slate-50 border border-slate-100 transition duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] hover:bg-white hover:shadow-xl hover:border-bps-200 group">
+                    <div
+                        class="w-12 h-12 rounded-2xl bg-rose-100 text-rose-700 flex items-center justify-center mb-4 group-hover:bg-rose-700 group-hover:text-white transition duration-500 ease-[cubic-bezier(0.22,1,0.36,1)]"
+                        aria-hidden="true">
+                        <i class="fa-solid fa-certificate text-xl"></i>
+                    </div>
+                    <h3 class="font-bold text-slate-900 mb-2">Sertifikat Resmi</h3>
+                    <p class="text-xs text-slate-600 leading-relaxed">Validasi resmi dari instansi pemerintah
+                        untuk CV masa depanmu.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ================= ALUR PENDAFTARAN ================= -->
+    <section id="alur" class="py-20 sm:py-24 bg-slate-50 border-b border-slate-200/70">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-14 items-start">
+                <div class="lg:col-span-4 lg:sticky lg:top-28 space-y-5 text-center lg:text-left">
+                    <h2 class="text-3xl sm:text-4xl font-black text-slate-900 tracking-tight leading-tight">
+                        Alur Pendaftaran <span class="text-bps-600">Magang.</span>
+                    </h2>
+                    <p class="text-sm sm:text-base text-slate-600 leading-relaxed font-medium">
+                        Seluruh proses pendaftaran, pengecekan kuota, hingga penerbitan sertifikat dilakukan dalam satu portal.
+                    </p>
+                </div>
+
+                <ol class="lg:col-span-8 space-y-4">
+                    <li class="flex items-start gap-4 sm:gap-5 p-5 sm:p-6 rounded-2xl bg-white border border-slate-200/80 transition duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] hover:border-bps-200 hover:shadow-md">
+                        <span class="shrink-0 w-9 h-9 rounded-full bg-bps-600 text-white font-black text-sm flex items-center justify-center">01</span>
+                        <div class="space-y-1">
+                            <h3 class="text-base font-extrabold text-slate-900">Buat Akun &amp; Lengkapi Biodata</h3>
+                            <p class="text-sm text-slate-600 leading-relaxed">
+                                Registrasi menggunakan username dan email, lalu isi data diri (asal kampus/sekolah, jurusan, nomor WhatsApp) beserta berkas CV, portofolio, dan surat pengantar.
+                            </p>
+                        </div>
+                    </li>
+
+                    <li class="flex items-start gap-4 sm:gap-5 p-5 sm:p-6 rounded-2xl bg-white border border-slate-200/80 transition duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] hover:border-bps-200 hover:shadow-md">
+                        <span class="shrink-0 w-9 h-9 rounded-full bg-bps-600 text-white font-black text-sm flex items-center justify-center">02</span>
+                        <div class="space-y-1">
+                            <h3 class="text-base font-extrabold text-slate-900">Pilih Divisi &amp; Cek Kuota Periode</h3>
+                            <p class="text-sm text-slate-600 leading-relaxed">
+                                Pilih divisi penempatan sesuai jurusan atau minat, tentukan tanggal mulai dan selesai magang untuk mengecek sisa kuota, lalu ajukan secara mandiri maupun berkelompok.
+                            </p>
+                        </div>
+                    </li>
+
+                    <li class="flex items-start gap-4 sm:gap-5 p-5 sm:p-6 rounded-2xl bg-white border border-slate-200/80 transition duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] hover:border-bps-200 hover:shadow-md">
+                        <span class="shrink-0 w-9 h-9 rounded-full bg-bps-600 text-white font-black text-sm flex items-center justify-center">03</span>
+                        <div class="space-y-1">
+                            <h3 class="text-base font-extrabold text-slate-900">Seleksi &amp; Persetujuan Divisi</h3>
+                            <p class="text-sm text-slate-600 leading-relaxed">
+                                Pegawai divisi tujuan meninjau berkas dan ketersediaan kuota. Status persetujuan atau usulan penyesuaian jadwal dapat dipantau langsung melalui portal pendaftaran.
+                            </p>
+                        </div>
+                    </li>
+
+                    <li class="flex items-start gap-4 sm:gap-5 p-5 sm:p-6 rounded-2xl bg-white border border-slate-200/80 transition duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] hover:border-bps-200 hover:shadow-md">
+                        <span class="shrink-0 w-9 h-9 rounded-full bg-bps-600 text-white font-black text-sm flex items-center justify-center">04</span>
+                        <div class="space-y-1">
+                            <h3 class="text-base font-extrabold text-slate-900">Pelaksanaan Magang</h3>
+                            <p class="text-sm text-slate-600 leading-relaxed">
+                                Setelah disetujui, akunmu aktif sebagai peserta magang untuk melakukan presensi harian, mencatat logbook kegiatan, dan mengunggah progres bulanan.
+                            </p>
+                        </div>
+                    </li>
+
+                    <li class="flex items-start gap-4 sm:gap-5 p-5 sm:p-6 rounded-2xl bg-white border border-slate-200/80 transition duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] hover:border-bps-200 hover:shadow-md">
+                        <span class="shrink-0 w-9 h-9 rounded-full bg-bps-600 text-white font-black text-sm flex items-center justify-center">05</span>
+                        <div class="space-y-1">
+                            <h3 class="text-base font-extrabold text-slate-900">Selesai &amp; Unduh Sertifikat Resmi</h3>
+                            <p class="text-sm text-slate-600 leading-relaxed">
+                                Setelah masa magang selesai dan progres disetujui pembimbing divisi, sertifikat resmi BPS Kota Malang tersedia untuk diunduh dari halaman riwayat akunmu.
+                            </p>
+                        </div>
+                    </li>
+                </ol>
             </div>
         </div>
     </section>
@@ -275,11 +327,6 @@
                                     {{ $kuota }} Orang
                                 </span>
                             </div>
-
-                            <a href="{{ $dashboardUrl ?: route('register') }}"
-                                class="cursor-pointer inline-flex items-center justify-center w-full py-2.5 px-4 rounded-full text-xs font-bold bg-bps-600 text-white hover:bg-bps-700 transition duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-bps-600">
-                                {{ $dashboardUrl ? 'Lihat Portal Pendaftaran' : 'Daftar di Divisi Ini' }}
-                            </a>
                         </div>
                     </article>
                 @empty
