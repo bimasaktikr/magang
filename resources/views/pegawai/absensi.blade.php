@@ -231,9 +231,15 @@
                             </button>
                         </li>
                         <li>
-                            <button onclick="showMainContent('kalender'); closeSidebarMobile();" id="side-nav-kalender"
+                            <button type="button" onclick="showMainContent('kalender'); closeSidebarMobile();" id="side-nav-kalender"
                                 class="sidebar-nav-link w-full flex items-center justify-between px-3 py-2 text-gray-600 hover:bg-gray-100 rounded-lg transition">
                                 <span class="flex items-center gap-3"><i class="fa-solid fa-calendar-days w-4 text-center"></i> Kalender Sisa Kuota</span>
+                            </button>
+                        </li>
+                        <li>
+                            <button type="button" onclick="showMainContent('kuota'); closeSidebarMobile();" id="side-nav-kuota"
+                                class="sidebar-nav-link cursor-pointer w-full flex items-center justify-between px-3 py-2 text-gray-600 hover:bg-gray-100 rounded-lg transition">
+                                <span class="flex items-center gap-3"><i class="fa-solid fa-sliders w-4 text-center" aria-hidden="true"></i> Kuota &amp; Desc</span>
                             </button>
                         </li>
                         <li>
@@ -1314,6 +1320,10 @@
 
                 </div>
 
+                <div id="main-content-kuota" class="main-content-view hidden space-y-6">
+                    @include('pegawai.partials.kuota-tab')
+                </div>
+
                 <div id="main-content-logbook" class="main-content-view hidden space-y-6">
                     @include('pegawai.partials.logbook-tab')
                 </div>
@@ -2217,6 +2227,83 @@
         </div>
     </div>
 
+    <!-- MODAL: EDIT KUOTA & DESKRIPSI DIVISI (PEGAWAI SEMUA DIVISI) -->
+    <div id="pegawaiDivisiEditModal" class="modal hidden fixed inset-0 bg-black/40 backdrop-blur-xs flex items-center justify-center p-4 z-50" role="dialog" aria-modal="true" aria-labelledby="pegawaiDivisiEditTitle">
+        <div class="modal-content-box card p-6 shadow-xl w-full max-w-lg bg-white max-h-[90vh] overflow-y-auto">
+            <div class="flex items-center justify-between pb-4 mb-4 border-b border-gray-100">
+                <div class="flex items-center gap-2.5">
+                    <div class="w-9 h-9 rounded-lg bg-teal-50 text-teal-700 flex items-center justify-center font-bold" aria-hidden="true">
+                        <i class="fa-solid fa-sliders"></i>
+                    </div>
+                    <div>
+                        <h3 id="pegawaiDivisiEditTitle" class="text-sm font-bold text-gray-900">Edit Kuota, Deskripsi &amp; Kerjaan</h3>
+                        <p id="pegawaiDivisiEditSubtitle" class="text-xs text-gray-500">Perbarui kuota kursi, deskripsi, dan daftar kerjaan divisi</p>
+                    </div>
+                </div>
+                <button type="button" onclick="closeModal('pegawaiDivisiEditModal')" aria-label="Tutup dialog"
+                    class="cursor-pointer w-8 h-8 rounded-lg hover:bg-gray-100 text-gray-500 hover:text-black flex items-center justify-center">
+                    <i class="fa-solid fa-xmark text-sm" aria-hidden="true"></i>
+                </button>
+            </div>
+
+            <form id="formPegawaiEditDivisi" method="POST" class="space-y-4">
+                @csrf
+                @method('PUT')
+                <div class="modal-error-box hidden p-3 bg-rose-50 border border-rose-200 text-rose-800 rounded-xl text-xs font-medium flex items-start gap-2.5"></div>
+
+                <div>
+                    <label for="pegawaiEditDivisiNama" class="block text-xs font-medium text-gray-700 mb-1">Nama Divisi</label>
+                    <input type="text" id="pegawaiEditDivisiNama" readonly
+                        class="w-full px-3 py-2 text-xs font-semibold text-gray-700 bg-gray-50 border border-gray-200 rounded-lg">
+                </div>
+
+                <div>
+                    <label for="pegawaiEditDivisiKuota" class="block text-xs font-medium text-gray-700 mb-1">Kapasitas Kuota Kursi (Bersamaan)</label>
+                    <input type="number" name="kuota" id="pegawaiEditDivisiKuota" min="1" max="100" required
+                        class="w-full px-3 py-2 text-xs border border-gray-200 rounded-lg focus:outline-none focus:border-gray-900">
+                </div>
+
+                <div>
+                    <label for="pegawaiEditDivisiDeskripsi" class="block text-xs font-medium text-gray-700 mb-1">Deskripsi Tugas</label>
+                    <textarea name="deskripsi" id="pegawaiEditDivisiDeskripsi" rows="3"
+                        class="w-full px-3 py-2 text-xs border border-gray-200 rounded-lg focus:outline-none focus:border-gray-900"></textarea>
+                </div>
+
+                <div class="space-y-2 pt-2 border-t border-gray-100">
+                    <div class="flex items-center justify-between gap-2">
+                        <div>
+                            <span class="block text-xs font-semibold text-gray-800">Daftar Aktivitas &amp; Kerjaan Magang</span>
+                            <p class="text-[11px] text-gray-500">Ubah per nomor atau tambah/kurang nomor aktivitas</p>
+                        </div>
+                        <button type="button" onclick="addPegawaiAktivitasRow('pegawaiModalAktivitasList')"
+                            class="cursor-pointer px-2.5 py-1.5 rounded-md bg-teal-50 hover:bg-teal-100 text-teal-800 text-[11px] font-bold border border-teal-200 transition flex items-center gap-1">
+                            <i class="fa-solid fa-plus text-[10px]" aria-hidden="true"></i>
+                            <span>Tambah Nomor</span>
+                        </button>
+                    </div>
+                    <div id="pegawaiModalAktivitasList" class="space-y-2 max-h-48 overflow-y-auto pr-1"></div>
+                </div>
+
+                <div class="flex items-center gap-2 pt-1">
+                    <input type="hidden" name="is_active" value="0">
+                    <input type="checkbox" name="is_active" id="pegawaiEditDivisiIsActive" value="1" class="cursor-pointer w-4 h-4 rounded text-gray-900">
+                    <label for="pegawaiEditDivisiIsActive" class="cursor-pointer text-xs font-medium text-gray-800">Aktifkan pendaftaran untuk divisi ini</label>
+                </div>
+
+                <div class="flex justify-end gap-2 pt-3 border-t border-gray-100">
+                    <button type="button" onclick="closeModal('pegawaiDivisiEditModal')"
+                        class="cursor-pointer px-3.5 py-2 rounded-lg border border-gray-200 text-gray-600 text-xs font-medium hover:bg-gray-50 transition">
+                        Batal
+                    </button>
+                    <button type="submit"
+                        class="cursor-pointer px-4 py-2 rounded-lg bg-gray-900 hover:bg-black text-white text-xs font-medium shadow-sm transition">
+                        Simpan Perubahan
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
     <!-- ================= JAVASCRIPT ================= -->
     <script>
         const allPendaftaransData = @json($pendaftarans);
@@ -2309,6 +2396,7 @@
                     'absensi': 'Rekap Presensi & Kehadiran Siswa',
                     'siswa': 'Daftar Siswa Magang Aktif',
                     'kalender': 'Kalender Sisa Kuota Divisi',
+                    'kuota': 'Kuota & Deskripsi Divisi',
                     'logbook': 'Review Logbook & Berkas Bulanan',
                     'history': 'Riwayat Alumni Peserta Magang'
                 };
@@ -3899,6 +3987,97 @@
 
             showModal('pegawaiDateDetailModal');
         }
+
+        // 9b. Pengelolaan Kuota, Deskripsi & Aktivitas Divisi Pegawai
+        function renderPegawaiAktivitasList(containerId, items) {
+            const container = document.getElementById(containerId);
+            if (!container) return;
+            container.innerHTML = '';
+            const list = (Array.isArray(items) && items.length > 0) ? items : [''];
+            list.forEach(val => addPegawaiAktivitasRow(containerId, val));
+        }
+
+        function addPegawaiAktivitasRow(containerId, val = '') {
+            const container = document.getElementById(containerId);
+            if (!container) return;
+            const count = container.querySelectorAll('.pegawai-aktivitas-row').length + 1;
+            const row = document.createElement('div');
+            row.className = 'pegawai-aktivitas-row flex items-center gap-2';
+            const safeVal = String(val ?? '').replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;');
+            row.innerHTML = `
+                <span class="row-number w-6 h-6 rounded-full bg-gray-100 text-gray-700 font-bold text-[11px] flex items-center justify-center shrink-0 border border-gray-200">
+                    ${count}
+                </span>
+                <input type="text" name="aktivitas[]" value="${safeVal}"
+                    aria-label="Aktivitas atau tugas ke-${count}"
+                    placeholder="Aktivitas / tugas ke-${count}..."
+                    class="flex-1 px-3 py-2 text-xs text-gray-800 border border-gray-200 rounded-lg focus:outline-none focus:border-gray-900 bg-white">
+                <button type="button" onclick="removePegawaiAktivitasRow(this)"
+                    aria-label="Hapus aktivitas nomor ${count}"
+                    class="cursor-pointer w-9 h-9 rounded-lg text-gray-500 hover:text-rose-600 hover:bg-rose-50 flex items-center justify-center transition shrink-0" title="Hapus nomor ini">
+                    <i class="fa-solid fa-trash-can text-xs" aria-hidden="true"></i>
+                </button>
+            `;
+            container.appendChild(row);
+            reindexPegawaiAktivitasRows(containerId);
+        }
+
+        function removePegawaiAktivitasRow(btn) {
+            const container = btn.closest('#pegawaiInlineAktivitasList, #pegawaiModalAktivitasList');
+            const row = btn.closest('.pegawai-aktivitas-row');
+            if (!container || !row) return;
+            if (container.querySelectorAll('.pegawai-aktivitas-row').length <= 1) {
+                const input = row.querySelector('input');
+                if (input) input.value = '';
+                return;
+            }
+            row.remove();
+            reindexPegawaiAktivitasRows(container.id);
+        }
+
+        function reindexPegawaiAktivitasRows(containerId) {
+            const container = document.getElementById(containerId);
+            if (!container) return;
+            container.querySelectorAll('.pegawai-aktivitas-row').forEach((row, idx) => {
+                const numSpan = row.querySelector('.row-number');
+                if (numSpan) numSpan.textContent = idx + 1;
+                const input = row.querySelector('input');
+                if (input) {
+                    input.setAttribute('aria-label', `Aktivitas atau tugas ke-${idx + 1}`);
+                    if (!input.value) input.placeholder = `Aktivitas / tugas ke-${idx + 1}...`;
+                }
+                const delBtn = row.querySelector('button');
+                if (delBtn) delBtn.setAttribute('aria-label', `Hapus aktivitas nomor ${idx + 1}`);
+            });
+        }
+
+        function openPegawaiEditDivisi(actionUrl, namaDivisi, deskripsi, kuota, isActive, activitiesData) {
+            const form = document.getElementById('formPegawaiEditDivisi');
+            if (!form) return;
+            form.action = actionUrl;
+            document.getElementById('pegawaiEditDivisiNama').value = namaDivisi || '';
+            document.getElementById('pegawaiEditDivisiDeskripsi').value = deskripsi || '';
+            document.getElementById('pegawaiEditDivisiKuota').value = kuota || 1;
+            document.getElementById('pegawaiEditDivisiIsActive').checked = Boolean(isActive);
+
+            let activities = [];
+            if (Array.isArray(activitiesData)) {
+                activities = activitiesData;
+            } else if (typeof activitiesData === 'string') {
+                try { activities = JSON.parse(activitiesData); } catch (e) { activities = []; }
+            }
+            renderPegawaiAktivitasList('pegawaiModalAktivitasList', activities);
+            showModal('pegawaiDivisiEditModal');
+        }
+
+        document.addEventListener('keydown', function(e) {
+            if (e.key === 'Escape') {
+                const openEdit = document.getElementById('pegawaiDivisiEditModal');
+                if (openEdit && !openEdit.classList.contains('hidden')) {
+                    closeModal('pegawaiDivisiEditModal');
+                }
+            }
+        });
 
         // 10. Initialization on DOMContentLoaded
         document.addEventListener('DOMContentLoaded', function() {

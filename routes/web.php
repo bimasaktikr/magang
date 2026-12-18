@@ -108,6 +108,7 @@ Route::middleware(['auth', 'role:pegawai'])->group(function () {
     Route::post('/pegawai/progres/{progress}/approve', [StudentProgressController::class, 'approve'])->name('pegawai.progres.approve');
     Route::post('/pegawai/progres/{progress}/reject', [StudentProgressController::class, 'reject'])->name('pegawai.progres.reject');
     Route::post('/pegawai/sertifikat/terbitkan', [CertificateController::class, 'issue'])->name('pegawai.sertifikat.terbitkan');
+    Route::put('/pegawai/divisi/{id}', [EmployeeController::class, 'updateDivisi'])->name('pegawai.divisi.update');
 });
 
 Route::middleware(['auth', 'role:siswa'])->group(function () {

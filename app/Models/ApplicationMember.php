@@ -17,6 +17,7 @@ class ApplicationMember extends Model
         'major',
         'phone',
         'cv_path',
+        'surat_pengantar_path',
         'portofolio_path',
         'is_leader',
         // Backward-compatibility
