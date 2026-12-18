@@ -55,6 +55,51 @@
             opacity: 0;
         }
 
+        /* Side photo drawer inside #detailAbsenModal (1 unified body, centered slide) */
+        .detail-photo-pane {
+            max-height: 0;
+            opacity: 0;
+            overflow: hidden;
+            pointer-events: none;
+            transition: max-height 0.35s cubic-bezier(0.22, 1, 0.36, 1),
+                        max-width 0.35s cubic-bezier(0.22, 1, 0.36, 1),
+                        opacity 0.25s ease;
+        }
+        .detail-photo-pane.is-open {
+            max-height: 460px;
+            opacity: 1;
+            pointer-events: auto;
+        }
+        .detail-photo-pane-inner {
+            transform: translateY(-8px);
+            transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+        }
+        .detail-photo-pane.is-open .detail-photo-pane-inner {
+            transform: translateY(0);
+        }
+        @media (min-width: 768px) {
+            .detail-photo-pane {
+                max-height: 90vh;
+                max-width: 0;
+            }
+            .detail-photo-pane.is-open {
+                max-width: 380px;
+            }
+            .detail-photo-pane-inner {
+                width: 380px;
+                transform: translateX(-16px);
+            }
+            .detail-photo-pane.is-open .detail-photo-pane-inner {
+                transform: translateX(0);
+            }
+        }
+        @media (prefers-reduced-motion: reduce) {
+            .detail-photo-pane,
+            .detail-photo-pane-inner {
+                transition: none;
+            }
+        }
+
         /* Sidebar nav active state */
         .sidebar-nav-link.active {
             background-color: #ffffff;
@@ -1811,8 +1856,10 @@
     </div>
 
     <!-- ================= MODAL: DETAIL PRESENSI SISWA (ADMIN STYLE) ================= -->
-    <div id="detailAbsenModal" class="modal hidden fixed inset-0 bg-black/40 backdrop-blur-xs flex items-center justify-center p-4 z-50">
-        <div class="modal-content-box card p-6 shadow-xl w-full max-w-lg bg-white max-h-[90vh] overflow-y-auto">
+    <div id="detailAbsenModal" class="modal hidden fixed inset-0 bg-black/40 backdrop-blur-xs flex items-center justify-center p-4 z-50" onclick="if(event.target === this) closeModal('detailAbsenModal')">
+        <div id="detailAbsenCard" class="modal-content-box card shadow-xl bg-white max-w-[95vw] max-h-[90vh] overflow-hidden flex flex-col md:flex-row">
+            <!-- Panel Kiri: Detail Presensi -->
+            <div class="w-full md:w-[32rem] shrink-0 p-6 max-h-[90vh] overflow-y-auto">
             <!-- Modal Header -->
             <div class="flex items-center justify-between pb-4 mb-4 border-b border-gray-100">
                 <div class="flex items-center gap-2.5">
@@ -1951,13 +1998,35 @@
             </div>
 
             <div class="flex items-center justify-between pt-4 border-t border-gray-100 mt-5">
-                <button type="button" onclick="showSiswaMagangDetailFromAbsen()" class="px-3 py-2 border border-gray-200 rounded-lg text-gray-700 hover:bg-gray-50 text-xs font-semibold flex items-center gap-1.5 transition shadow-2xs">
+                <button type="button" onclick="showSiswaMagangDetailFromAbsen()" class="cursor-pointer px-3 py-2 border border-gray-200 rounded-lg text-gray-700 hover:bg-gray-50 text-xs font-semibold flex items-center gap-1.5 transition shadow-2xs">
                     <i class="fa-solid fa-id-card-clip text-teal-600"></i>
                     <span>Lihat Biodata & Magang</span>
                 </button>
-                <button type="button" onclick="closeModal('detailAbsenModal')" class="px-4 py-2 border border-gray-200 text-gray-700 rounded-lg font-medium text-xs hover:bg-gray-50 transition">
+                <button type="button" onclick="closeModal('detailAbsenModal')" class="cursor-pointer px-4 py-2 border border-gray-200 text-gray-700 rounded-lg font-medium text-xs hover:bg-gray-50 transition">
                     Tutup
                 </button>
+            </div>
+            </div>
+
+            <!-- Panel Kanan: Pratinjau Foto Geser (1 Body dengan Pop Up) -->
+            <div id="detailAbsenPhotoPane" class="detail-photo-pane bg-gray-50/80 border-t md:border-t-0 md:border-l border-gray-100 flex flex-col shrink-0">
+                <div class="detail-photo-pane-inner p-5 flex flex-col h-full max-h-[90vh]">
+                    <div class="flex items-center justify-between pb-3 mb-3 border-b border-gray-200/70">
+                        <div class="flex items-center gap-2 min-w-0">
+                            <i class="fa-solid fa-image text-blue-500 text-xs shrink-0" aria-hidden="true"></i>
+                            <span id="detailAbsenPhotoTitle" class="text-xs font-bold text-gray-900 truncate">Bukti Foto</span>
+                        </div>
+                        <button type="button" onclick="closeDetailAbsenPhoto()" aria-label="Tutup pratinjau foto"
+                            class="cursor-pointer w-7 h-7 rounded-lg hover:bg-gray-200/70 text-gray-500 hover:text-gray-900 flex items-center justify-center transition shrink-0"
+                            title="Tutup Foto">
+                            <i class="fa-solid fa-xmark text-sm" aria-hidden="true"></i>
+                        </button>
+                    </div>
+                    <div class="flex-1 flex items-center justify-center overflow-hidden rounded-xl bg-gray-900/5 border border-gray-200/70 p-2">
+                        <img id="detailAbsenPhotoImg" src="" alt="Preview Bukti Foto Presensi"
+                            class="w-full h-auto max-h-[65vh] rounded-lg object-contain">
+                    </div>
+                </div>
             </div>
         </div>
     </div>
@@ -2183,16 +2252,6 @@
                     </button>
                 </div>
             </form>
-        </div>
-    </div>
-
-    <!-- ================= IMAGE LIGHTBOX MODAL ================= -->
-    <div id="imageLightboxModal" class="modal hidden fixed inset-0 bg-black/80 backdrop-blur-xs flex items-center justify-center p-4 z-60" onclick="closeImageLightbox()">
-        <div class="relative max-w-md w-full" onclick="event.stopPropagation()">
-            <button type="button" onclick="closeImageLightbox()" class="absolute -top-3 -right-3 w-8 h-8 rounded-full bg-white text-gray-800 font-bold text-sm flex items-center justify-center shadow-lg hover:bg-gray-100 transition">
-                <i class="fa-solid fa-xmark"></i>
-            </button>
-            <img id="lightboxImage" src="" alt="Preview Full" class="w-full h-auto max-h-[80vh] rounded-2xl object-contain shadow-2xl border-2 border-white/20">
         </div>
     </div>
 
@@ -2471,6 +2530,9 @@
                 document.body.style.overflow = '';
                 const errBox = modal.querySelector('.modal-error-box');
                 if (errBox) errBox.classList.add('hidden');
+                if (modalId === 'detailAbsenModal') {
+                    closeDetailAbsenPhoto();
+                }
             }
         }
 
@@ -3367,6 +3429,7 @@
                     }
                 }
 
+                closeDetailAbsenPhoto();
                 showModal('detailAbsenModal');
             } catch (err) {
                 console.error("Gagal membuka detail presensi:", err);
@@ -3591,20 +3654,41 @@
             showModal('modalUbahPeriodePegawai');
         }
 
-        // 8. Image Lightbox Zoom
+        // 8. Side Photo Preview inside #detailAbsenModal
+        let activeDetailPhotoType = null;
+
         function zoomModalImage(type) {
             if (!currentModalData) return;
             const src = (type === 'fotoMasuk') ? currentModalData.foto_masuk_url : currentModalData.foto_keluar_url;
             if (!src) return;
 
-            const lightbox = document.getElementById('imageLightboxModal');
-            const img = document.getElementById('lightboxImage');
+            const pane = document.getElementById('detailAbsenPhotoPane');
+            const img = document.getElementById('detailAbsenPhotoImg');
+            const title = document.getElementById('detailAbsenPhotoTitle');
+            if (!pane || !img) return;
+
+            // Klik foto yang sama saat terbuka -> tutup panel
+            if (pane.classList.contains('is-open') && activeDetailPhotoType === type) {
+                closeDetailAbsenPhoto();
+                return;
+            }
+
+            activeDetailPhotoType = type;
             img.src = src;
-            lightbox.classList.remove('hidden');
+            if (title) {
+                title.textContent = (type === 'fotoMasuk') ? 'Bukti Foto Masuk' : 'Bukti Foto Pulang';
+            }
+            pane.classList.add('is-open');
+        }
+
+        function closeDetailAbsenPhoto() {
+            const pane = document.getElementById('detailAbsenPhotoPane');
+            if (pane) pane.classList.remove('is-open');
+            activeDetailPhotoType = null;
         }
 
         function closeImageLightbox() {
-            document.getElementById('imageLightboxModal')?.classList.add('hidden');
+            closeDetailAbsenPhoto();
         }
 
         // 9. Calendar Functions
@@ -4072,6 +4156,16 @@
 
         document.addEventListener('keydown', function(e) {
             if (e.key === 'Escape') {
+                const photoPane = document.getElementById('detailAbsenPhotoPane');
+                if (photoPane && photoPane.classList.contains('is-open')) {
+                    closeDetailAbsenPhoto();
+                    return;
+                }
+                const detailModal = document.getElementById('detailAbsenModal');
+                if (detailModal && !detailModal.classList.contains('hidden')) {
+                    closeModal('detailAbsenModal');
+                    return;
+                }
                 const openEdit = document.getElementById('pegawaiDivisiEditModal');
                 if (openEdit && !openEdit.classList.contains('hidden')) {
                     closeModal('pegawaiDivisiEditModal');
